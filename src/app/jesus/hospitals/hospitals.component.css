@@ -1,0 +1,58 @@
+.hospitals-dir-container {
+  font-family: 'Ramabhadra', 'Roboto', sans-serif;
+  overflow-x: hidden;
+}
+
+.dir-hero-card {
+  background: linear-gradient(135deg, #00548F 0%, #0369a1 60%, #0d9488 100%);
+}
+
+.filter-card .form-control,
+.filter-card .form-select,
+.filter-card .btn {
+  min-height: 42px;
+}
+
+.hospital-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e2e8f0 !important;
+}
+
+.hospital-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 84, 143, 0.12) !important;
+}
+
+.hospital-card-header {
+  background: linear-gradient(135deg, #00548F, #1e40af);
+}
+
+.info-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #64748b;
+}
+
+.info-val {
+  font-size: 14px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.hospital-address {
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.btn-primary {
+  background-color: #00548F;
+  border-color: #00548F;
+}
+
+.btn-primary:hover {
+  background-color: #003e6b;
+  border-color: #003e6b;
+}

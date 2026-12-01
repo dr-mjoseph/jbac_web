@@ -102,6 +102,7 @@ const VALID_TABLES = new Set([
     'constituencies', 'mandals', 'panchayats', 'services_list', 'wings', 'ads',
     'news', 'help_requests', 'business', 'meetings', 'believers', 'pastors',
     'churches', 'students', 'organisations', 'pastor_associations', 'ministries',
+    'christian_hospitals',
     'family_councelling_doctors', 'councelling_doctors', 'family_councelling_appointments', 'councelling_appointments'
 ]);
 function isValidTable(table) {
@@ -6615,6 +6616,205 @@ app.all(['/dashboardapi/admin-update-teacher', '/api/admin-update-teacher'], asy
         res.status(500).json({ status: 500, message: err.message || 'Error updating teacher status' });
     }
 });
+
+// ==========================================
+// CHRISTIAN HOSPITALS REGISTRATION & DIRECTORY
+// ==========================================
+function normalizeHospitalMultiValue(val) {
+    if (Array.isArray(val)) {
+        return val.map((v) => String(v || '').trim()).filter(Boolean).join(', ');
+    }
+    if (typeof val === 'string') {
+        return val.split(',').map((s) => s.trim()).filter(Boolean).join(', ');
+    }
+    return '';
+}
+
+function splitHospitalMultiValue(val) {
+    if (Array.isArray(val)) {
+        return val.map((v) => String(v || '').trim()).filter(Boolean);
+    }
+    if (typeof val === 'string') {
+        return val.split(',').map((s) => s.trim()).filter(Boolean);
+    }
+    return [];
+}
+
+// 1. Register Christian Hospital
+app.all([
+    '/dashboardapi/hospital-register',
+    '/api/hospital-register',
+    '/dashboardapi/register-hospital',
+    '/api/register-hospital'
+], async (req, res) => {
+    try {
+        const b = req.body || {};
+        const owner_name = String(b.owner_name || '').trim();
+        const qualification = String(b.qualification || '').trim();
+        const doctor_reg_number = String(b.doctor_reg_number || '').trim();
+        const hospital_name = String(b.hospital_name || '').trim();
+        const hospital_reg_number = String(b.hospital_reg_number || '').trim();
+        const services_offered = normalizeHospitalMultiValue(b.services_offered);
+        const specializations = normalizeHospitalMultiValue(b.specializations);
+        const total_beds = Number(b.total_beds || 0);
+        const address = String(b.address || '').trim();
+
+        let state_id = b.state_id !== undefined && b.state_id !== null && b.state_id !== '' ? Number(b.state_id) : null;
+        if (state_id !== null && isNaN(state_id)) state_id = null;
+        let state_name = String(b.state_name || b.state || '').trim();
+        let district_id = b.district_id !== undefined && b.district_id !== null && b.district_id !== '' ? Number(b.district_id) : null;
+        if (district_id !== null && isNaN(district_id)) district_id = null;
+        let district_name = String(b.district_name || b.district || '').trim();
+
+        let denomination_id = b.denomination_id !== undefined && b.denomination_id !== null && b.denomination_id !== '' ? Number(b.denomination_id) : null;
+        if (denomination_id !== null && isNaN(denomination_id)) denomination_id = null;
+        let denomination = String(b.denomination || '').trim();
+        const denomination_other = String(b.denomination_other || b.other_denomination || '').trim();
+
+        if (!denomination && denomination_id) {
+            try {
+                const [dRows] = await db.query('SELECT denomation_name FROM `churchdenomation` WHERE id = ?', [denomination_id]);
+                if (dRows && dRows.length > 0 && dRows[0].denomation_name) {
+                    denomination = String(dRows[0].denomation_name).trim();
+                }
+            } catch (_) {}
+        }
+        if (denomination_other) {
+            denomination = /^other/i.test(denomination) || /ఇతర/i.test(denomination) || !denomination
+                ? denomination_other
+                : `${denomination} (${denomination_other})`;
+        }
+
+        if ((!state_name && state_id) || (!district_name && district_id)) {
+            const resolved = await resolveLocationNames({
+                state_id,
+                district_id,
+                state_name,
+                district_name
+            });
+            state_name = resolved.state_name || state_name;
+            district_name = resolved.district_name || district_name;
+        }
+
+        if (!owner_name || !qualification || !doctor_reg_number || !denomination ||
+            !hospital_name || !hospital_reg_number || !services_offered || !specializations ||
+            !total_beds || total_beds < 1 || !state_name || !district_name || !address) {
+            return res.json({
+                status: 400,
+                message: 'All required hospital registration fields must be filled. / దయచేసి అన్ని తప్పనిసరి వివరాలను పూరించండి.'
+            });
+        }
+
+        const [result] = await db.query(
+            `INSERT INTO \`christian_hospitals\` (
+                owner_name, qualification, doctor_reg_number,
+                denomination_id, denomination,
+                hospital_name, hospital_reg_number,
+                services_offered, specializations, total_beds,
+                state_id, state_name, district_id, district_name,
+                address, status, d_in
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', 0)`,
+            [
+                owner_name, qualification, doctor_reg_number,
+                denomination_id, denomination,
+                hospital_name, hospital_reg_number,
+                services_offered, specializations, total_beds,
+                state_id, state_name, district_id, district_name,
+                address
+            ]
+        );
+
+        res.json({
+            status: 200,
+            message: 'Christian Hospital registered successfully! / క్రైస్తవ ఆసుపత్రి విజయవంతంగా నమోదు చేయబడింది!',
+            id: result.insertId
+        });
+    }
+    catch (err) {
+        console.error('Error in hospital-register:', err);
+        res.status(500).json({ status: 500, message: err.message || 'Error registering hospital' });
+    }
+});
+
+// 2. Get / Filter Christian Hospitals Directory
+app.all([
+    '/dashboardapi/hospitals',
+    '/api/hospitals',
+    '/dashboardapi/gethospitals',
+    '/api/gethospitals'
+], async (req, res) => {
+    try {
+        const b = Object.assign({}, req.query || {}, req.body || {});
+        const stateFilter = String(b.state_name || b.state || '').trim();
+        const districtFilter = String(b.district_name || b.district || '').trim();
+        const serviceFilter = String(b.service || b.services || '').trim();
+        const searchFilter = String(b.search || b.q || '').trim();
+
+        let sql = "SELECT * FROM `christian_hospitals` WHERE `d_in` = 0 AND (`status` IS NULL OR `status` != 'rejected')";
+        const params = [];
+
+        if (stateFilter) {
+            sql += ' AND LOWER(`state_name`) LIKE ?';
+            params.push(`%${stateFilter.toLowerCase()}%`);
+        }
+        if (districtFilter) {
+            sql += ' AND LOWER(`district_name`) LIKE ?';
+            params.push(`%${districtFilter.toLowerCase()}%`);
+        }
+        if (serviceFilter) {
+            sql += ' AND LOWER(`services_offered`) LIKE ?';
+            params.push(`%${serviceFilter.toLowerCase()}%`);
+        }
+        if (searchFilter) {
+            const likeVal = `%${searchFilter.toLowerCase()}%`;
+            sql += ' AND (LOWER(`hospital_name`) LIKE ? OR LOWER(`owner_name`) LIKE ? OR LOWER(`specializations`) LIKE ? OR LOWER(`qualification`) LIKE ? OR LOWER(`services_offered`) LIKE ?)';
+            params.push(likeVal, likeVal, likeVal, likeVal, likeVal);
+        }
+
+        sql += ' ORDER BY `id` DESC';
+        const [rows] = await db.query(sql, params);
+        const enriched = (rows || []).map((row) => ({
+            ...row,
+            services_list: splitHospitalMultiValue(row.services_offered),
+            specializations_list: splitHospitalMultiValue(row.specializations)
+        }));
+
+        res.json({ status: 200, data: enriched, message: 'Success' });
+    }
+    catch (err) {
+        console.error('Error in gethospitals:', err);
+        res.status(500).json({ status: 500, message: err.message || 'Error fetching hospitals', data: [] });
+    }
+});
+
+// 3. Admin List & Update Christian Hospitals
+app.all(['/dashboardapi/admin-hospitals', '/api/admin-hospitals'], async (_req, res) => {
+    try {
+        const [rows] = await db.query('SELECT * FROM `christian_hospitals` WHERE `d_in` = 0 ORDER BY `id` DESC');
+        res.json({ status: 200, data: rows || [], message: 'Success' });
+    }
+    catch (err) {
+        res.status(500).json({ status: 500, message: err.message || 'Error fetching admin hospitals', data: [] });
+    }
+});
+
+app.all(['/dashboardapi/admin-update-hospital', '/api/admin-update-hospital'], async (req, res) => {
+    try {
+        const { id, status, d_in } = req.body || {};
+        if (!id)
+            return res.json({ status: 400, message: 'Hospital ID required' });
+        if (d_in !== undefined) {
+            await db.query('UPDATE `christian_hospitals` SET `d_in` = ? WHERE `id` = ?', [Number(d_in), Number(id)]);
+        } else {
+            await db.query('UPDATE `christian_hospitals` SET `status` = ? WHERE `id` = ?', [status || 'approved', Number(id)]);
+        }
+        res.json({ status: 200, message: 'Hospital updated successfully' });
+    }
+    catch (err) {
+        res.status(500).json({ status: 500, message: err.message || 'Error updating hospital' });
+    }
+});
+
 app.get('/', (_req, res) => {
     res.json({
         status: 200,

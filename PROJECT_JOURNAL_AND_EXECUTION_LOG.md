@@ -3730,3 +3730,34 @@ The user requested full cross-platform synchronization of all recent web changes
 - **`profile.html` & `wingcommand.ts`**: Numbered Pastor profile `generaltype` options `1..6` and removed the `isTeacherRow` off-by-1 numeric branch in `getDetailedLeaderStatus()`.
 - Rebuilt and signed Mobile v0.0.54 (`API Level 36`) via `build_and_sign_release_v54.ps1`: `jbacApp-0.0.54.apk` (`130,647,737` bytes, `apksigner verify` v2+v3 verified, 4-byte zipalign verified, `aapt` `versionCode='54' versionName='0.0.54' targetSdkVersion:'36'`), `jbacApp-0.0.54.aab` & `appreleasesigned.aab` (`127,684,739` bytes, `jarsigner -verify`: `jar verified.`).
 - Ran live end-to-end verification against deployed API & RDS: confirmed `/leaderlevels` returns 6 items, Teacher tiers `1->2`, `2->3`, `3->4`, `4->5` (`clientGenType=1..4`) and Pastor tiers `1->2`, `2->3`, `3->4` (`clientGenType=1..3`) all resolve their 1-step-down unapproved subordinates accurately (`ALL LIVE E2E CHECKS PASSED!`).
+
+---
+
+## 71. Christian Hospitals Registration & Services Directory Across Web & Mobile (December 1, 2026)
+
+### Summary of Requirements
+- Add **Christian Hospital Registration** (`/hospitalregister` under **రిజిస్ట్రేషన్స్ / Registrations** on Web; `HospitalRegisterPage` in Mobile) with all 12 validated fields: Owner Name, Qualification, Doctor's Registration Number, Christian Denomination (+ custom "Other"), Hospital Name, Hospital Registration Number, Services Offered (multi-select), Specializations (tags + custom tag input), Total Beds Capacity (numeric), State (AP, Telangana & all Indian States/UTs), District (dependent on State), and Full Hospital Address, plus post-submit confirmation and complete form reset.
+- Add **Christian Hospitals / Hospital Services Directory** (`/hospitals` under **సేవలు / Services** on Web; `HospitalsPage` in Mobile) displaying responsive cards and filters for State, dependent District, Services Offered, and Search Bar (Hospital Name, Owner Name, Specialization).
+- Synchronize across Mobile (`jbac_app`) navigation (Side Drawer, `HomePage`, `FormsPage`, `Forms2Page`) with touch-friendly controls, safe-area padding, keyboard-accessible action bar, zero horizontal overflow, and verified auto-build compatibility.
+
+### Execution & Architecture Details
+
+#### 1. RDS Database Schema & Backend API (`christian_hospitals`, `server.ts` & `server.js`)
+- Created `christian_hospitals` table in AWS RDS (`jbac_jbac`) via `scripts/create_hospitals_table.js` (`id`, `owner_name`, `qualification`, `doctor_reg_number`, `denomination_id`, `denomination`, `hospital_name`, `hospital_reg_number`, `services_offered`, `specializations`, `total_beds`, `state_id`, `state_name`, `district_id`, `district_name`, `address`, `status`, `d_in`, timestamps + indexes on state/district/`d_in`).
+- Whitelisted `'christian_hospitals'` in `VALID_TABLES` and implemented:
+  - `POST/ALL /dashboardapi/hospital-register` (+ `/api/hospital-register`, `/dashboardapi/register-hospital`, `/api/register-hospital`)
+  - `ALL /dashboardapi/hospitals` (+ `/api/hospitals`, `/dashboardapi/gethospitals`, `/api/gethospitals`) with state, district, service & search filters
+  - `ALL /dashboardapi/admin-hospitals` and `POST/ALL /dashboardapi/admin-update-hospital`
+- Packaged `backend/backend-deploy.zip` and deployed AWS Lambda `jbac-backend-api` via `scripts/pack_and_deploy_lambda.js` (`LastModified: 2026-12-01T06:28:42.000+0000`).
+
+#### 2. Web Frontend (`jbac_web`) & Routing / Header Navigation
+- Added `src/app/jesus/hospital_master_data.ts` (AP, Telangana & all 26 Indian states + 8 UTs with dependent districts, 18 medical services, 19 preset specializations, and fallback denominations).
+- Implemented `HospitalregisterComponent` (`src/app/jesus/hospitalregister/*`) with multi-select Services dropdown + selected chips, Specializations toggle pills + custom tag entry, dependent State -> District dropdown (enriched with live RDS `getdistrict()` for AP/TG), conditional Other denomination input, and post-submit confirmation/reset.
+- Implemented `HospitalsComponent` (`src/app/jesus/hospitals/*`) with public access under **సేవలు (Services)**, responsive card grid, Search Bar, State, dependent District, and Services filters.
+- Registered routes in `app-routing.module.ts`, declared components in `jesus.module.ts`, added menu links in desktop & mobile responsive sections of `header.component.html` + `signup.component.html`, and deployed to S3 + CloudFront (`Hash: dac0260c0a402998`, CloudFront invalidation `I1JQ93ZMN6LIY4JD7G0IYYXLE9`).
+
+#### 3. Mobile Integration, Sync & Live Verification (`jbac_app`)
+- Mirrored `hospital_master_data.ts` and added `registerHospital` & `getHospitals` in `ServiceProvider` using absolute `this.testApi` URLs (zero CORS/relative path issues in Cordova WebView).
+- Created Ionic 3 lazy-loaded `HospitalRegisterPage` (`src/pages/hospital-register/*`) and `HospitalsPage` (`src/pages/hospitals/*`) in TypeScript 2.6.2-compatible syntax with native multi-select `ion-select`, numeric keypad inputs, `safe-area-inset` bottom clearance, stacked directory cards, and zero horizontal overflow.
+- Integrated into `MyApp` side drawer (`app.component.ts`), `HomePage` quick grid, `FormsPage` (Registrations), and `Forms2Page` (Services).
+- Verified `npm --prefix jbac_app run build` (`ionic-app-scripts build`) passed cleanly, ran `node scripts/sync-to-mobile.js --no-build` successfully, and tested live `/dashboardapi/hospital-register`, `/dashboardapi/hospitals` filtering, and cleanup against production API Gateway & RDS.

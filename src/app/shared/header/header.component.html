@@ -215,18 +215,26 @@
                                         <a routerLink="/addinstitute" routerLinkActive="active"
                                             [routerLinkActiveOptions]="{exact: true}">క్రిస్టియన్ విద్యా సంస్థల నమోదు</a>
                                     </li>
+                                    <li class="menu-item">
+                                        <a routerLink="/hospitalregister" routerLinkActive="active"
+                                            [routerLinkActiveOptions]="{exact: true}">క్రిస్టియన్ ఆసుపత్రి నమోదు (Christian Hospital)</a>
+                                    </li>
 
                                 </ul>
                             </li>
-                            <li class="menu-item menu-item-has-children" *ngIf="login">
-                                <a (click)="alert()">సేవలు</a>
-                            </li>
-                            <li class="menu-item menu-item-has-children" *ngIf="notlogin">
+                            <li class="menu-item menu-item-has-children">
                                 <a routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">సేవలు</a>
                                 <ul class="sub-menu">
+                                    <li class="menu-item">
+                                        <a routerLink="/hospitals" routerLinkActive="active"
+                                            [routerLinkActiveOptions]="{exact: true}">క్రైస్తవ ఆసుపత్రులు / వైద్య సేవలు (Christian Hospitals)</a>
+                                    </li>
                                     <li class="menu-item" *ngIf="notlogin">
                                         <a routerLink="/institute" routerLinkActive="active"
                                             [routerLinkActiveOptions]="{exact: true}">క్రైస్తవ సంస్థలు</a>
+                                    </li>
+                                    <li class="menu-item" *ngIf="login">
+                                        <a (click)="alert()">క్రైస్తవ సంస్థలు</a>
                                     </li>
                                       <!-- <li class="menu-item" *ngIf="notlogin">
                                         <a routerLink="/gallery" routerLinkActive="active"
@@ -236,7 +244,7 @@
                                         <a routerLink="/marriages" routerLinkActive="active"
                                             [routerLinkActiveOptions]="{exact: true}">వివాహాలు </a>
                                     </li>
-                                    <li class="menu-item" *ngIf="notlogin">
+                                    <li class="menu-item">
                                         <a routerLink="/family-councelling" routerLinkActive="active"
                                             [routerLinkActiveOptions]="{exact: true}">ఫ్యామిలీ కౌన్సిలింగ్ (Family Counselling)</a>
                                     </li>
@@ -808,11 +816,19 @@
                             <a (click)="closeMobileMenu()" routerLink="/addinstitute" routerLinkActive="active"
                                 [routerLinkActiveOptions]="{exact: true}">🎓 క్రిస్టియన్ విద్యా సంస్థల నమోదు</a>
                         </li>
+                        <li class="menu-item">
+                            <a (click)="closeMobileMenu()" routerLink="/hospitalregister" routerLinkActive="active"
+                                [routerLinkActiveOptions]="{exact: true}">🏥 క్రిస్టియన్ ఆసుపత్రి నమోదు (Hospital Registration)</a>
+                        </li>
                     </ul>
                 </li>
                 <li class="menu-item menu-item-has-children">
                     <a routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">సేవలు (Services)</a>
                     <ul class="sub-menu">
+                        <li class="menu-item">
+                            <a (click)="closeMobileMenu()" routerLink="/hospitals" routerLinkActive="active"
+                                [routerLinkActiveOptions]="{exact: true}">🏥 క్రైస్తవ ఆసుపత్రులు (Christian Hospitals)</a>
+                        </li>
                         <li class="menu-item">
                             <a (click)="closeMobileMenu()" routerLink="/marriages" routerLinkActive="active"
                                 [routerLinkActiveOptions]="{exact: true}">💍 వివాహాలు (Marriage Alliances)</a>

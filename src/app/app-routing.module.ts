@@ -64,6 +64,8 @@ import { DoctorregisterComponent } from './jesus/doctorregister/doctorregister.c
 import { EntrepreneurregisterComponent } from './jesus/entrepreneurregister/entrepreneurregister.component';
 import { InvestorregisterComponent } from './jesus/investorregister/investorregister.component';
 import { TeacherregisterComponent } from './jesus/teacherregister/teacherregister.component';
+import { HospitalregisterComponent } from './jesus/hospitalregister/hospitalregister.component';
+import { HospitalsComponent } from './jesus/hospitals/hospitals.component';
 
 
 
@@ -139,6 +141,12 @@ const routes: Routes = [
   { path: 'teacherregister', component: TeacherregisterComponent },
   { path: 'teacher', component: TeacherregisterComponent },
   { path: 'teachers', component: TeacherregisterComponent },
+  { path: 'hospitalregister', component: HospitalregisterComponent },
+  { path: 'hospital-register', component: HospitalregisterComponent },
+  { path: 'christian-hospital-registration', component: HospitalregisterComponent },
+  { path: 'hospitals', component: HospitalsComponent },
+  { path: 'christian-hospitals', component: HospitalsComponent },
+  { path: 'hospital-services', component: HospitalsComponent },
   {
     path: 'admin',
     children: [],

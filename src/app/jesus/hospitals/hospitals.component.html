@@ -1,0 +1,199 @@
+<!-- Breadcrumbs Header -->
+<div class="top_panel_title top_panel_style_3 title_present breadcrumbs_present scheme_original">
+  <div class="top_panel_title_inner inner-bg6">
+    <div class="content_wrap">
+      <h1 class="page_title">క్రైస్తవ ఆసుపత్రులు / వైద్య సేవలు (Christian Hospitals Directory)</h1>
+      <div class="breadcrumbs">
+        <a class="breadcrumbs_item home" routerLink="/">Home</a>
+        <span class="breadcrumbs_delimiter"></span>
+        <span class="breadcrumbs_item">Services</span>
+        <span class="breadcrumbs_delimiter"></span>
+        <span class="breadcrumbs_item current">Christian Hospitals</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hospitals-dir-container container py-4 py-md-5">
+
+  <!-- Hero Header -->
+  <div class="dir-hero-card rounded-4 p-4 mb-4 text-white shadow-sm">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <span class="badge bg-white text-primary fw-bold px-3 py-2 mb-2 d-inline-block">
+          🏥 Hospital Services Directory
+        </span>
+        <h2 class="fw-bold mb-1">క్రైస్తవ ఆసుపత్రులు & వైద్య సేవలు (Christian Hospitals)</h2>
+        <p class="mb-0 text-white-50 small">
+          రాష్ట్రం, జిల్లా, అందించే వైద్య సేవలు లేదా స్పెషలైజేషన్ ద్వారా ఆసుపత్రులను సులభంగా వెతకండి.
+        </p>
+      </div>
+      <div>
+        <a routerLink="/hospitalregister" class="btn btn-light fw-bold text-primary px-4 py-2 shadow-sm">
+          <i class="fa fa-plus-circle me-1"></i> ఆసుపత్రిని నమోదు చేయండి (Register Hospital)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Search Controls Card -->
+  <div class="card filter-card shadow-sm border-0 rounded-4 p-3 p-md-4 mb-4 bg-white">
+    <div class="row g-3 align-items-end">
+      <!-- Search Bar -->
+      <div class="col-12 col-md-4">
+        <label class="form-label fw-bold small text-dark">
+          <i class="fa fa-search me-1 text-primary"></i> వెతకండి (Search Hospital, Owner, Specialization)
+        </label>
+        <input type="text" [(ngModel)]="searchTerm" (input)="applyFilters()"
+               class="form-control"
+               placeholder="Hospital name, doctor/owner name, Cardiology...">
+      </div>
+
+      <!-- State Filter -->
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="form-label fw-bold small text-dark">రాష్ట్రం (State)</label>
+        <select [(ngModel)]="selectedState" (change)="onStateFilterChange()" class="form-select">
+          <option value="">అన్ని రాష్ట్రాలు (All States)</option>
+          <option *ngFor="let st of indianStates" [value]="st.name">{{ st.name }}</option>
+        </select>
+      </div>
+
+      <!-- Dependent District Filter -->
+      <div class="col-12 col-sm-6 col-md-2">
+        <label class="form-label fw-bold small text-dark">జిల్లా (District)</label>
+        <select [(ngModel)]="selectedDistrict" (change)="applyFilters()"
+                [disabled]="!selectedState" class="form-select">
+          <option value="">{{ selectedState ? 'అన్ని జిల్లాలు (All)' : 'Select State First' }}</option>
+          <option *ngFor="let dist of availableDistricts" [value]="dist">{{ dist }}</option>
+        </select>
+      </div>
+
+      <!-- Services Filter -->
+      <div class="col-12 col-sm-6 col-md-2">
+        <label class="form-label fw-bold small text-dark">వైద్య సేవలు (Services)</label>
+        <select [(ngModel)]="selectedService" (change)="applyFilters()" class="form-select">
+          <option value="">అన్ని సేవలు (All Services)</option>
+          <option *ngFor="let srv of serviceOptions" [value]="srv">{{ srv }}</option>
+        </select>
+      </div>
+
+      <!-- Reset Button -->
+      <div class="col-12 col-sm-6 col-md-1 d-grid">
+        <button type="button" class="btn btn-outline-secondary fw-semibold" (click)="clearFilters()" title="Reset Filters">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-2 border-top small text-muted">
+      <span>
+        Showing <strong class="text-primary">{{ filteredHospitals.length }}</strong> of
+        <strong>{{ allHospitals.length }}</strong> registered Christian hospitals
+      </span>
+      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" (click)="fetchHospitals()">
+        <i class="fa fa-refresh me-1"></i> Refresh Directory
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="loadError" class="alert alert-danger rounded-3">
+    {{ loadError }}
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!showSpinner && filteredHospitals.length === 0" class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+    <div style="font-size: 46px;">🏥</div>
+    <h4 class="fw-bold mt-2 mb-1">ఆసుపత్రులు కనుగొనబడలేదు (No Hospitals Found)</h4>
+    <p class="text-muted mb-3">
+      {{ allHospitals.length === 0 ? 'ఇంకా ఏ ఆసుపత్రులు నమోదు కాలేదు. మొదటి ఆసుపత్రిని మీరే నమోదు చేయండి!' : 'దయచేసి ఫిల్టర్లను మార్చి మళ్లీ ప్రయత్నించండి.' }}
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      <button *ngIf="allHospitals.length > 0" type="button" class="btn btn-outline-primary" (click)="clearFilters()">
+        Clear All Filters
+      </button>
+      <a routerLink="/hospitalregister" class="btn btn-primary">
+        + Register Christian Hospital
+      </a>
+    </div>
+  </div>
+
+  <!-- Responsive Hospital Directory Cards -->
+  <div class="row g-4" *ngIf="filteredHospitals.length > 0">
+    <div class="col-12 col-md-6 col-lg-4" *ngFor="let h of filteredHospitals">
+      <div class="card hospital-card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+
+        <!-- Card Header -->
+        <div class="hospital-card-header p-3 text-white">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h5 class="fw-bold mb-1 text-white">{{ h.hospital_name }}</h5>
+              <div class="small text-white-50">Reg No: {{ h.hospital_reg_number }}</div>
+            </div>
+            <span class="badge bg-warning text-dark fw-bold px-2 py-1 text-nowrap">
+              🛏️ {{ h.total_beds }} Beds
+            </span>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body p-3 d-flex flex-column gap-2">
+          <!-- Owner & Qualification -->
+          <div class="info-row">
+            <span class="info-label">Owner & Doctor:</span>
+            <div class="info-val fw-semibold text-dark">
+              {{ h.owner_name }}
+              <span class="text-primary">({{ h.qualification }})</span>
+            </div>
+            <div class="small text-muted" *ngIf="h.doctor_reg_number">
+              Doctor Reg: {{ h.doctor_reg_number }}
+            </div>
+          </div>
+
+          <!-- Denomination -->
+          <div class="info-row">
+            <span class="info-label">Christian Denomination:</span>
+            <div class="info-val text-dark">{{ h.denomination }}</div>
+          </div>
+
+          <!-- Services Offered -->
+          <div class="info-row">
+            <span class="info-label">Services Offered:</span>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span *ngFor="let srv of h.services_list" class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ srv }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Specializations -->
+          <div class="info-row">
+            <span class="info-label">Specializations:</span>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span *ngFor="let spec of h.specializations_list" class="badge bg-success-subtle text-success border border-success-subtle">
+                {{ spec }}
+              </span>
+            </div>
+          </div>
+
+          <!-- State, District & Full Address -->
+          <div class="mt-auto pt-2 border-top small">
+            <div class="fw-semibold text-dark mb-1">
+              <i class="fa fa-map-marker text-danger me-1"></i>
+              {{ h.district_name }}, {{ h.state_name }}
+            </div>
+            <div class="text-muted hospital-address">{{ h.address }}</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div class="my-overlay" *ngIf="showSpinner">
+  <div class="cusloader"></div>
+  <p class="text-white mt-2 fw-bold">ఆసుపత్రుల వివరాలు లోడ్ అవుతున్నాయి...</p>
+</div>

@@ -1,0 +1,361 @@
+<!-- Breadcrumbs Header -->
+<div class="top_panel_title top_panel_style_3 title_present breadcrumbs_present scheme_original">
+  <div class="top_panel_title_inner inner-bg6">
+    <div class="content_wrap">
+      <h1 class="page_title">క్రిస్టియన్ ఆసుపత్రి నమోదు (Christian Hospital Registration)</h1>
+      <div class="breadcrumbs">
+        <a class="breadcrumbs_item home" routerLink="/">Home</a>
+        <span class="breadcrumbs_delimiter"></span>
+        <a class="breadcrumbs_item" routerLink="/signup">Registrations</a>
+        <span class="breadcrumbs_delimiter"></span>
+        <span class="breadcrumbs_item current">Christian Hospital Registration</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hospital-reg-container container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-9">
+
+      <!-- Hero Banner -->
+      <div class="hero-card shadow-sm rounded-4 p-4 mb-4 text-white">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div>
+            <span class="badge bg-white text-primary fw-bold px-3 py-2 me-2">
+              🏥 వైద్య సేవా విభాగం
+            </span>
+            <span class="badge bg-warning text-dark fw-bold px-3 py-2">
+              Christian Hospitals Network
+            </span>
+          </div>
+          <a routerLink="/hospitals" class="btn btn-light btn-sm fw-bold text-primary">
+            <i class="fa fa-hospital-o me-1"></i> ఆసుపత్రుల డైరెక్టరీ చూడండి (View Hospitals)
+          </a>
+        </div>
+        <h2 class="fw-bold mb-2">క్రైస్తవ ఆసుపత్రుల నమోదు (Christian Hospital Registration)</h2>
+        <p class="mb-0 text-white-50">
+          క్రైస్తవ ఆసుపత్రి యజమానులు మరియు వైద్యులు తమ ఆసుపత్రి వివరాలను, అందించే సేవలను మరియు ప్రత్యేకతలను ఇక్కడ నమోదు చేసుకోవచ్చు.
+          <br>
+          <small class="text-light opacity-75">
+            Register your Christian hospital across Andhra Pradesh, Telangana, or any Indian state so community members can easily find verified healthcare services.
+          </small>
+        </p>
+      </div>
+
+      <!-- Registration Form Card -->
+      <div class="card shadow border-0 rounded-4 overflow-hidden bg-white">
+        <div class="card-header bg-white border-bottom p-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h4 class="mb-1 text-primary fw-bold">
+                <i class="fa fa-plus-square me-2"></i> ఆసుపత్రి & వైద్యుల వివరాలు (Hospital & Owner Information)
+              </h4>
+              <p class="text-muted small mb-0">* గుర్తు ఉన్న అన్ని వివరాలు తప్పనిసరిగా పూరించాలి (All * marked fields are required)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+          <form [formGroup]="hospitalForm" (ngSubmit)="onSubmit()" novalidate>
+
+            <!-- Section 1: Owner & Doctor Details -->
+            <div class="section-badge mb-3">
+              <span class="badge bg-primary me-2">1</span>
+              ఆసుపత్రి యజమాని / వైద్యుని వివరాలు (Owner & Doctor Details)
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- 1. Name of the Owner -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  యజమాని పేరు (Name of the Owner) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="owner_name" class="form-control form-control-lg"
+                       placeholder="e.g. Dr. Samuel Paul"
+                       [ngClass]="{ 'is-invalid': submitted && f['owner_name'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['owner_name'].errors">
+                  యజమాని పేరు తప్పనిసరి (Owner name is required).
+                </div>
+              </div>
+
+              <!-- 2. Qualification -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  విద్యార్హత (Qualification) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="qualification" class="form-control form-control-lg"
+                       placeholder="e.g. MBBS, MD, MS"
+                       [ngClass]="{ 'is-invalid': submitted && f['qualification'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['qualification'].errors">
+                  విద్యార్హత తప్పనిసరి (Qualification is required, e.g., MBBS, MD, MS).
+                </div>
+              </div>
+
+              <!-- 3. Doctor's Registration Number -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  డాక్టర్ రిజిస్ట్రేషన్ నంబర్ (Doctor's Registration Number) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="doctor_reg_number" class="form-control form-control-lg"
+                       placeholder="e.g. APMC/FMR/2018/10452"
+                       [ngClass]="{ 'is-invalid': submitted && f['doctor_reg_number'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['doctor_reg_number'].errors">
+                  డాక్టర్ రిజిస్ట్రేషన్ నంబర్ తప్పనిసరి (Doctor's registration number is required).
+                </div>
+              </div>
+
+              <!-- 4. Christian Denomination of the Doctor -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  డాక్టర్ క్రైస్తవ డినామినేషన్ (Christian Denomination of the Doctor) <span class="text-danger">*</span>
+                </label>
+                <select formControlName="denomination_id" (change)="onDenominationChange()"
+                        class="form-select form-select-lg"
+                        [ngClass]="{ 'is-invalid': submitted && f['denomination_id'].errors }">
+                  <option value="" disabled selected>డినామినేషన్ ఎంచుకోండి (Select Denomination)</option>
+                  <option *ngFor="let item of denominations" [value]="item.id">{{ item.denomation_name }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submitted && f['denomination_id'].errors">
+                  దయచేసి డినామినేషన్ ఎంచుకోండి (Christian denomination is required).
+                </div>
+              </div>
+
+              <!-- Optional custom denomination when Other is chosen -->
+              <div class="col-md-12" *ngIf="showOtherDenomination">
+                <label class="form-label fw-bold">
+                  ఇతర డినామినేషన్ పేరు (Specify Christian Denomination) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="denomination_other" class="form-control form-control-lg"
+                       placeholder="Enter your denomination name"
+                       [ngClass]="{ 'is-invalid': submitted && f['denomination_other'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['denomination_other'].errors">
+                  దయచేసి ఇతర డినామినేషన్ పేరు నమోదు చేయండి (Please specify the denomination).
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted">
+
+            <!-- Section 2: Hospital Profile, Services & Capacity -->
+            <div class="section-badge mb-3">
+              <span class="badge bg-primary me-2">2</span>
+              ఆసుపత్రి వివరాలు & వైద్య సేవలు (Hospital Profile, Services & Capacity)
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- 5. Hospital Name -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  ఆసుపత్రి పేరు (Hospital Name) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="hospital_name" class="form-control form-control-lg"
+                       placeholder="e.g. Bethesda Christian Mission Hospital"
+                       [ngClass]="{ 'is-invalid': submitted && f['hospital_name'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['hospital_name'].errors">
+                  ఆసుపత్రి పేరు తప్పనిసరి (Hospital name is required).
+                </div>
+              </div>
+
+              <!-- 6. Hospital Registration Number -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  ఆసుపత్రి రిజిస్ట్రేషన్ నంబర్ (Hospital Registration Number) <span class="text-danger">*</span>
+                </label>
+                <input type="text" formControlName="hospital_reg_number" class="form-control form-control-lg"
+                       placeholder="e.g. CEA-AP-2021-5521"
+                       [ngClass]="{ 'is-invalid': submitted && f['hospital_reg_number'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['hospital_reg_number'].errors">
+                  ఆసుపత్రి రిజిస్ట్రేషన్ నంబర్ తప్పనిసరి (Hospital registration number is required).
+                </div>
+              </div>
+
+              <!-- 7. Services Offered (Multi-Select Dropdown) -->
+              <div class="col-md-8">
+                <label class="form-label fw-bold">
+                  అందించే వైద్య సేవలు (Services Offered) <span class="text-danger">*</span>
+                </label>
+                <div class="services-multiselect-wrapper position-relative">
+                  <div class="form-control form-control-lg multiselect-trigger d-flex align-items-center justify-content-between"
+                       [ngClass]="{ 'is-invalid': submitted && f['services_offered'].errors }"
+                       (click)="toggleServicesDropdown($event)" role="button" tabindex="0">
+                    <span *ngIf="selectedServices.length === 0" class="text-muted">
+                      వైద్య సేవలను ఎంచుకోండి (Select OPD, IPD, ICU, Emergency, etc.)
+                    </span>
+                    <span *ngIf="selectedServices.length > 0" class="text-dark fw-semibold text-truncate">
+                      {{ selectedServices.length }} Selected: {{ selectedServices.join(', ') }}
+                    </span>
+                    <i class="fa ms-2" [ngClass]="servicesDropdownOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                  </div>
+
+                  <!-- Multi-select Dropdown Panel -->
+                  <div class="multiselect-panel shadow border rounded-3 bg-white p-3" *ngIf="servicesDropdownOpen">
+                    <input type="text" [(ngModel)]="serviceSearchText" [ngModelOptions]="{standalone: true}"
+                           class="form-control form-control-sm mb-2" placeholder="Search services (e.g. ICU, OPD, Pharmacy)...">
+                    <div class="multiselect-options-list">
+                      <label *ngFor="let srv of filteredServiceOptions"
+                             class="multiselect-option d-flex align-items-center gap-2 py-2 px-2 rounded cursor-pointer">
+                        <input type="checkbox" class="form-check-input m-0"
+                               [checked]="isServiceSelected(srv)"
+                               (change)="toggleServiceOption(srv)">
+                        <span class="small fw-medium">{{ srv }}</span>
+                      </label>
+                    </div>
+                    <div class="d-flex justify-content-end border-top pt-2 mt-2">
+                      <button type="button" class="btn btn-sm btn-primary" (click)="servicesDropdownOpen = false">
+                        Done ({{ selectedServices.length }})
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Selected Services Chips -->
+                <div class="d-flex flex-wrap gap-2 mt-2" *ngIf="selectedServices.length > 0">
+                  <span *ngFor="let srv of selectedServices" class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 d-inline-flex align-items-center gap-1">
+                    {{ srv }}
+                    <button type="button" class="btn-close btn-close-sm ms-1" aria-label="Remove"
+                            (click)="removeServiceTag(srv, $event)"></button>
+                  </span>
+                </div>
+                <div class="text-danger small mt-1" *ngIf="submitted && f['services_offered'].errors">
+                  కనీసం ఒక వైద్య సేవను ఎంచుకోండి (Please select at least one medical service).
+                </div>
+              </div>
+
+              <!-- 9. Total Beds Capacity -->
+              <div class="col-md-4">
+                <label class="form-label fw-bold">
+                  మొత్తం పడకల సామర్థ్యం (Total Beds Capacity) <span class="text-danger">*</span>
+                </label>
+                <input type="number" inputmode="numeric" min="1" formControlName="total_beds"
+                       class="form-control form-control-lg" placeholder="e.g. 50"
+                       [ngClass]="{ 'is-invalid': submitted && f['total_beds'].errors }">
+                <div class="invalid-feedback" *ngIf="submitted && f['total_beds'].errors">
+                  కనీసం 1 బెడ్ సామర్థ్యం నమోదు చేయండి (Valid bed capacity >= 1 required).
+                </div>
+              </div>
+
+              <!-- 8. Specializations (Multi-select preset tags + custom tag input) -->
+              <div class="col-md-12">
+                <label class="form-label fw-bold">
+                  స్పెషలైజేషన్స్ / విభాగాలు (Specializations) <span class="text-danger">*</span>
+                </label>
+                <p class="text-muted small mb-2">
+                  దిగువ ఉన్న వాటిని ఎంచుకోండి లేదా మీ స్వంత స్పెషలైజేషన్‌ను జత చేయండి (Tap tags to select or add custom specialization):
+                </p>
+
+                <!-- Preset Tags -->
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <button type="button" *ngFor="let spec of specializationOptions"
+                          class="btn btn-sm spec-tag-btn"
+                          [ngClass]="isSpecializationSelected(spec) ? 'btn-primary' : 'btn-outline-secondary'"
+                          (click)="toggleSpecialization(spec)">
+                    <i class="fa me-1" [ngClass]="isSpecializationSelected(spec) ? 'fa-check-circle' : 'fa-plus-circle'"></i>
+                    {{ spec }}
+                  </button>
+                </div>
+
+                <!-- Custom Tag Input -->
+                <div class="input-group">
+                  <input type="text" [(ngModel)]="customSpecializationInput" [ngModelOptions]="{standalone: true}"
+                         (keydown.enter)="addCustomSpecialization($event)"
+                         class="form-control" placeholder="Add another specialization (e.g. Neonatology, Trauma Care) and click Add">
+                  <button type="button" class="btn btn-outline-primary fw-bold" (click)="addCustomSpecialization()">
+                    + Add Tag
+                  </button>
+                </div>
+
+                <!-- Active Selected Tags -->
+                <div class="d-flex flex-wrap gap-2 mt-2" *ngIf="selectedSpecializations.length > 0">
+                  <span *ngFor="let spec of selectedSpecializations"
+                        class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-inline-flex align-items-center gap-1">
+                    {{ spec }}
+                    <button type="button" class="btn-close btn-close-sm ms-1" aria-label="Remove"
+                            (click)="removeSpecialization(spec)"></button>
+                  </span>
+                </div>
+                <div class="text-danger small mt-1" *ngIf="submitted && f['specializations'].errors">
+                  కనీసం ఒక స్పెషలైజేషన్ ఎంచుకోండి లేదా నమోదు చేయండి (At least one specialization is required).
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-4 text-muted">
+
+            <!-- Section 3: Location & Full Address -->
+            <div class="section-badge mb-3">
+              <span class="badge bg-primary me-2">3</span>
+              ఆసుపత్రి చిరునామా & ప్రాంతం (State, District & Full Address)
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- 10. State -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  రాష్ట్రం (State) <span class="text-danger">*</span>
+                </label>
+                <select formControlName="state_name" (change)="onStateChange()"
+                        class="form-select form-select-lg"
+                        [ngClass]="{ 'is-invalid': submitted && f['state_name'].errors }">
+                  <option value="" disabled selected>రాష్ట్రాన్ని ఎంచుకోండి (Select State)</option>
+                  <option *ngFor="let st of indianStates" [value]="st.name">{{ st.name }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submitted && f['state_name'].errors">
+                  రాష్ట్రం ఎంచుకోవడం తప్పనిసరి (State selection is required).
+                </div>
+              </div>
+
+              <!-- 11. District (Dependent on State) -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold">
+                  జిల్లా (District) <span class="text-danger">*</span>
+                </label>
+                <select formControlName="district_name" class="form-select form-select-lg"
+                        [ngClass]="{ 'is-invalid': submitted && f['district_name'].errors }">
+                  <option value="" disabled selected>
+                    {{ availableDistricts.length > 0 ? 'జిల్లాను ఎంచుకోండి (Select District)' : 'ముందుగా రాష్ట్రాన్ని ఎంచుకోండి (Select State First)' }}
+                  </option>
+                  <option *ngFor="let dist of availableDistricts" [value]="dist.name">{{ dist.name }}</option>
+                </select>
+                <div class="invalid-feedback" *ngIf="submitted && f['district_name'].errors">
+                  జిల్లా ఎంచుకోవడం తప్పనిసరి (District selection is required).
+                </div>
+              </div>
+
+              <!-- 12. Hospital Address -->
+              <div class="col-md-12">
+                <label class="form-label fw-bold">
+                  పూర్తి చిరునామా (Hospital Address) <span class="text-danger">*</span>
+                </label>
+                <textarea formControlName="address" rows="3" class="form-control"
+                          placeholder="Door No, Street, Landmark, Town / City, Pincode"
+                          [ngClass]="{ 'is-invalid': submitted && f['address'].errors }"></textarea>
+                <div class="invalid-feedback" *ngIf="submitted && f['address'].errors">
+                  ఆసుపత్రి పూర్తి చిరునామా తప్పనిసరి (Full hospital address is required).
+                </div>
+              </div>
+            </div>
+
+            <!-- Submit Bar -->
+            <div class="d-flex justify-content-end gap-3 pt-3 border-top flex-wrap">
+              <button type="button" class="btn btn-outline-secondary btn-lg px-4" (click)="resetFormCompletely()">
+                రీసెట్ (Reset)
+              </button>
+              <button type="submit" class="btn btn-primary btn-lg px-5 fw-bold shadow-sm">
+                <i class="fa fa-check-circle me-2"></i> ఆసుపత్రిని నమోదు చేయండి (Submit Registration)
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="my-overlay" *ngIf="showSpinner">
+  <div class="cusloader"></div>
+  <p class="text-white mt-2 fw-bold">నమోదు ప్రక్రియ జరుగుతోంది... దయచేసి వేచి ఉండండి</p>
+</div>

@@ -1,0 +1,73 @@
+.hospital-reg-container {
+  font-family: 'Ramabhadra', 'Roboto', sans-serif;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #00548F 0%, #0d6efd 55%, #0284c7 100%);
+}
+
+.section-badge {
+  font-size: 16px;
+  font-weight: 700;
+  color: #00548F;
+  border-left: 4px solid #00548F;
+  padding-left: 10px;
+}
+
+.multiselect-trigger {
+  min-height: 48px;
+  cursor: pointer;
+  background-color: #ffffff;
+}
+
+.multiselect-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  margin-top: 4px;
+}
+
+.multiselect-options-list {
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.multiselect-option:hover {
+  background-color: #f1f5f9;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.spec-tag-btn {
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-weight: 500;
+}
+
+.btn-close-sm {
+  font-size: 0.65rem;
+}
+
+.btn-primary {
+  background-color: #00548F;
+  border-color: #00548F;
+}
+
+.btn-primary:hover {
+  background-color: #003e6b;
+  border-color: #003e6b;
+}
+
+@media (max-width: 767px) {
+  .hospital-reg-container {
+    padding-top: 16px !important;
+    padding-bottom: 24px !important;
+  }
+  .card-body {
+    padding: 18px !important;
+  }
+}

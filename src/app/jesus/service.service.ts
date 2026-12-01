@@ -1012,6 +1012,23 @@ postwishform(data: any) {
   updateAdminTeacher(data: any): Observable<any> {
     return this.http.post<any>(this.testApi + 'admin-update-teacher', data).pipe(map(res => res, (err: any) => err));
   }
+
+  // Christian Hospitals Registration & Directory API methods
+  registerHospital(data: any): Observable<any> {
+    return this.http.post<any>(this.testApi + 'hospital-register', data).pipe(map(res => res, (err: any) => err));
+  }
+
+  getHospitals(filters: any = {}): Observable<any> {
+    return this.http.post<any>(this.testApi + 'hospitals', filters).pipe(map(res => res, (err: any) => err));
+  }
+
+  getAdminHospitals(): Observable<any> {
+    return this.http.get<any>(this.testApi + 'admin-hospitals').pipe(map(res => res, (err: any) => err));
+  }
+
+  updateAdminHospital(data: any): Observable<any> {
+    return this.http.post<any>(this.testApi + 'admin-update-hospital', data).pipe(map(res => res, (err: any) => err));
+  }
 }
 
 

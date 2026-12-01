@@ -734,3 +734,12 @@ Implemented across backend endpoints (`/dashboardapi/getLeaderswebsiteData`, `/d
 2. **Web (`pastorregister`, `teacherregister`, `believerregister`, `leaders`, `dropdown_fallback_data`) & Mobile (`jbac_app` v0.0.54)**:
    - Updated Web and Mobile Pastor/Teacher dropdowns (plus Believer Wing / Pastor Profile options) to omit State and display numbered `1..6` hierarchy labels, and unified Leaders Dashboard / `WingcommandPage` 1-step-down tier resolution without off-by-1 numeric branching.
    - Deployed Angular web (`35d417013252b4fc`, CloudFront invalidation `ICOLK7ISPJ9FL7L4G6PXJ8WTTQ`), rebuilt/signed Mobile v0.0.54 (`API Level 36`, `jbacApp-0.0.54.apk` `130,647,737` bytes, `jbacApp-0.0.54.aab` / `appreleasesigned.aab` `127,684,739` bytes), and verified live E2E `/leaderlevels` plus Teacher (`1->2..4->5`) & Pastor (`1->2..3->4`) hierarchy visibility.
+
+---
+
+### 71. Christian Hospitals Registration & Services Directory (December 1, 2026)
+1. **Database & Backend API (`christian_hospitals`, `server.ts`, `server.js`)**:
+   - Created `christian_hospitals` table via `scripts/create_hospitals_table.js` in AWS RDS (`jbac_jbac`), whitelisted it in `VALID_TABLES`, added `/hospital-register`, `/hospitals`, `/admin-hospitals`, and `/admin-update-hospital`, and deployed AWS Lambda `jbac-backend-api`.
+2. **Web Portal (`/hospitalregister`, `/hospitals`) & Mobile App (`HospitalRegisterPage`, `HospitalsPage`)**:
+   - Implemented 12-field Christian Hospital Registration (Owner, Qualification, Doctor Reg No, Denomination + Other, Hospital Name, Hospital Reg No, multi-select Services, tag/custom Specializations, Total Beds, State covering AP/TG & all Indian States/UTs, dependent District, Address) and public Hospital Directory with State, dependent District, Services, and Search filters.
+   - Added responsive navigation in Web `header.component.html`, `signup.component.html`, Mobile `MyApp` side drawer, `HomePage`, `FormsPage`, and `Forms2Page`; verified Angular prod build (`dac0260c0a402998`, CloudFront `I1JQ93ZMN6LIY4JD7G0IYYXLE9`), `sync-to-mobile.js`, Ionic 3 mobile build, and live E2E API registration & filtering.

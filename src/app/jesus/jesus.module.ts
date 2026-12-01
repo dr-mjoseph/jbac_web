@@ -75,6 +75,8 @@ import { DoctorregisterComponent } from './doctorregister/doctorregister.compone
 import { EntrepreneurregisterComponent } from './entrepreneurregister/entrepreneurregister.component';
 import { InvestorregisterComponent } from './investorregister/investorregister.component';
 import { TeacherregisterComponent } from './teacherregister/teacherregister.component';
+import { HospitalregisterComponent } from './hospitalregister/hospitalregister.component';
+import { HospitalsComponent } from './hospitals/hospitals.component';
 
 
 
@@ -147,7 +149,9 @@ import { TeacherregisterComponent } from './teacherregister/teacherregister.comp
   DoctorregisterComponent,
     EntrepreneurregisterComponent,
     InvestorregisterComponent,
-    TeacherregisterComponent
+    TeacherregisterComponent,
+    HospitalregisterComponent,
+    HospitalsComponent
     
   ],
   imports: [
