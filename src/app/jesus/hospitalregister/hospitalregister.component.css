@@ -62,6 +62,22 @@
   border-color: #003e6b;
 }
 
+.btn-location {
+  background-color: #8f3d4d;
+  border-color: #8f3d4d;
+  color: #ffffff;
+}
+
+.btn-location:hover {
+  background-color: #772f3d;
+  border-color: #772f3d;
+  color: #ffffff;
+}
+
+.yesno-group {
+  min-height: 44px;
+}
+
 @media (max-width: 767px) {
   .hospital-reg-container {
     padding-top: 16px !important;

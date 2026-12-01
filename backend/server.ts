@@ -6405,13 +6405,15 @@ app.all([
         const b = req.body || {};
         const owner_name = String(b.owner_name || '').trim();
         const qualification = String(b.qualification || '').trim();
-        const doctor_reg_number = String(b.doctor_reg_number || '').trim();
+        const doctor_registered = String(b.doctor_registered || 'YES').trim().toUpperCase() === 'NO' ? 'NO' : 'YES';
+        const doctor_reg_number = b.doctor_reg_number ? String(b.doctor_reg_number).trim() : null;
         const hospital_name = String(b.hospital_name || '').trim();
-        const hospital_reg_number = String(b.hospital_reg_number || '').trim();
+        const hospital_registered = String(b.hospital_registered || 'YES').trim().toUpperCase() === 'NO' ? 'NO' : 'YES';
+        const hospital_reg_number = b.hospital_reg_number ? String(b.hospital_reg_number).trim() : null;
         const services_offered = normalizeHospitalMultiValue(b.services_offered);
         const specializations = normalizeHospitalMultiValue(b.specializations);
         const total_beds = Number(b.total_beds || 0);
-        const address = String(b.address || '').trim();
+        const location = b.location ? String(b.location).trim() : null;
 
         let state_id = b.state_id !== undefined && b.state_id !== null && b.state_id !== '' ? Number(b.state_id) : null;
         if (state_id !== null && isNaN(state_id)) state_id = null;
@@ -6419,6 +6421,20 @@ app.all([
         let district_id = b.district_id !== undefined && b.district_id !== null && b.district_id !== '' ? Number(b.district_id) : null;
         if (district_id !== null && isNaN(district_id)) district_id = null;
         let district_name = String(b.district_name || b.district || '').trim();
+
+        let constituency_id = b.constituency_id !== undefined && b.constituency_id !== null && b.constituency_id !== '' ? Number(b.constituency_id) : null;
+        if (constituency_id !== null && isNaN(constituency_id)) constituency_id = null;
+        let constituency_name = String(b.constituency_name || '').trim();
+
+        let mandal_id = b.mandal_id !== undefined && b.mandal_id !== null && b.mandal_id !== '' ? Number(b.mandal_id) : null;
+        if (mandal_id !== null && isNaN(mandal_id)) mandal_id = null;
+        let mandal_name = String(b.mandal_name || '').trim();
+
+        let village_id = (b.village_id ?? b.panchayat_id) !== undefined && (b.village_id ?? b.panchayat_id) !== null && (b.village_id ?? b.panchayat_id) !== ''
+            ? Number(b.village_id ?? b.panchayat_id)
+            : null;
+        if (village_id !== null && isNaN(village_id)) village_id = null;
+        let panchayat_name = String(b.panchayat_name || b.village_name || '').trim();
 
         let denomination_id = b.denomination_id !== undefined && b.denomination_id !== null && b.denomination_id !== '' ? Number(b.denomination_id) : null;
         if (denomination_id !== null && isNaN(denomination_id)) denomination_id = null;
@@ -6439,20 +6455,32 @@ app.all([
                 : `${denomination} (${denomination_other})`;
         }
 
-        if ((!state_name && state_id) || (!district_name && district_id)) {
+        if ((!state_name && state_id) || (!district_name && district_id) || (!constituency_name && constituency_id) || (!mandal_name && mandal_id) || (!panchayat_name && village_id)) {
             const resolved = await resolveLocationNames({
                 state_id,
                 district_id,
+                constituency_id,
+                mandal_id,
+                panchayat_id: village_id,
                 state_name,
-                district_name
+                district_name,
+                constituency_name,
+                mandal_name,
+                panchayat_name
             });
             state_name = resolved.state_name || state_name;
             district_name = resolved.district_name || district_name;
+            constituency_name = resolved.constituency_name || constituency_name;
+            mandal_name = resolved.mandal_name || mandal_name;
+            panchayat_name = resolved.panchayat_name || panchayat_name;
         }
 
-        if (!owner_name || !qualification || !doctor_reg_number || !denomination ||
-            !hospital_name || !hospital_reg_number || !services_offered || !specializations ||
-            !total_beds || total_beds < 1 || !state_name || !district_name || !address) {
+        const rawAddress = String(b.address || '').trim();
+        const address = rawAddress || [panchayat_name, mandal_name, constituency_name, district_name, state_name].filter(Boolean).join(', ');
+
+        if (!owner_name || !qualification || !denomination ||
+            !hospital_name || !services_offered || !specializations ||
+            !total_beds || total_beds < 1 || !state_name || !district_name) {
             return res.json({
                 status: 400,
                 message: 'All required hospital registration fields must be filled. / దయచేసి అన్ని తప్పనిసరి వివరాలను పూరించండి.'
@@ -6461,20 +6489,22 @@ app.all([
 
         const [result]: any = await db.query(
             `INSERT INTO \`christian_hospitals\` (
-                owner_name, qualification, doctor_reg_number,
+                owner_name, qualification, doctor_registered, doctor_reg_number,
                 denomination_id, denomination,
-                hospital_name, hospital_reg_number,
+                hospital_name, hospital_registered, hospital_reg_number,
                 services_offered, specializations, total_beds,
                 state_id, state_name, district_id, district_name,
-                address, status, d_in
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', 0)`,
+                constituency_id, constituency_name, mandal_id, mandal_name, village_id, panchayat_name,
+                location, address, status, d_in
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', 0)`,
             [
-                owner_name, qualification, doctor_reg_number,
+                owner_name, qualification, doctor_registered, doctor_reg_number,
                 denomination_id, denomination,
-                hospital_name, hospital_reg_number,
+                hospital_name, hospital_registered, hospital_reg_number,
                 services_offered, specializations, total_beds,
                 state_id, state_name, district_id, district_name,
-                address
+                constituency_id, constituency_name || null, mandal_id, mandal_name || null, village_id, panchayat_name || null,
+                location, address
             ]
         );
 
@@ -6501,6 +6531,7 @@ app.all([
         const stateFilter = String(b.state_name || b.state || '').trim();
         const districtFilter = String(b.district_name || b.district || '').trim();
         const serviceFilter = String(b.service || b.services || '').trim();
+        const specFilter = String(b.specialization || b.specializations || '').trim();
         const searchFilter = String(b.search || b.q || '').trim();
 
         let sql = "SELECT * FROM `christian_hospitals` WHERE `d_in` = 0 AND (`status` IS NULL OR `status` != 'rejected')";
@@ -6517,6 +6548,10 @@ app.all([
         if (serviceFilter) {
             sql += ' AND LOWER(`services_offered`) LIKE ?';
             params.push(`%${serviceFilter.toLowerCase()}%`);
+        }
+        if (specFilter) {
+            sql += ' AND LOWER(`specializations`) LIKE ?';
+            params.push(`%${specFilter.toLowerCase()}%`);
         }
         if (searchFilter) {
             const likeVal = `%${searchFilter.toLowerCase()}%`;

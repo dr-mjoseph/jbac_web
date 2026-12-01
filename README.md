@@ -400,7 +400,10 @@ Implemented across backend endpoints (`/dashboardapi/getLeaderswebsiteData`, `/d
      - **Student Type**: Queries `student_reg` ONLY. Sets `believers = []` and `pastors = []`.
      - Skips database query execution for other tables, returning strictly the selected user type in `res.data` and responding with `selected_user_type`.
   2. **Web Frontend (`leaders.component.ts` & `leaders.component.html`)**:
-     - Automatically binds `selectedUserType` and `formshow` to the authenticated leader's role (Pastor $ightarrow 3$, Student $ightarrow 2$, Believer $ightarrow 1$) instead of defaulting to Believers.
+     - Automatically binds `selectedUserType` and `formshow` to the authenticated leader's role (Pastor $
+ightarrow 3$, Student $
+ightarrow 2$, Believer $
+ightarrow 1$) instead of defaulting to Believers.
      - On user type switch (`make(id)`), component immediately purges all arrays for non-selected categories (`[]`), passes `user_type` to backend API, and renders strictly the active category table.
      - Added an active filter badge in the UI displaying:
        `📌 ఎంచుకున్న యూజర్ రకం (Selected User Type): [విశ్వాసులు / పాస్టర్లు / విద్యార్థులు] — ఇతర యూజర్ కేటగిరీలు తొలగించబడ్డాయి (Other user types isolated)`.
@@ -444,9 +447,12 @@ Implemented across backend endpoints (`/dashboardapi/getLeaderswebsiteData`, `/d
 - **Web Template (`src/app/jesus/leaders/leaders.component.html`)**:
   - Removed the warning message / badge `<div class="container mb-3">...</div>` entirely.
   - Added strict `*ngIf` conditions so that ONLY the button corresponding to the logged-in user's active category is rendered:
-    - `formshow == 1` $ightarrow$ ONLY `👥 Believers Requests (విశ్వాసులు)` button is shown.
-    - `formshow == 3` $ightarrow$ ONLY `✝️ Pastors Requests (పాస్టర్లు)` button is shown.
-    - `formshow == 2` $ightarrow$ ONLY `🎓 Students Requests (విద్యార్థులు)` button is shown.
+    - `formshow == 1` $
+ightarrow$ ONLY `👥 Believers Requests (విశ్వాసులు)` button is shown.
+    - `formshow == 3` $
+ightarrow$ ONLY `✝️ Pastors Requests (పాస్టర్లు)` button is shown.
+    - `formshow == 2` $
+ightarrow$ ONLY `🎓 Students Requests (విద్యార్థులు)` button is shown.
   - The remaining 2 buttons are completely omitted from the DOM, matching the exact requirement.
 - **Mobile Template (`jbac_app/src/pages/wingcommand/wingcommand.html`)**:
   - Removed the badge text.
@@ -743,3 +749,13 @@ Implemented across backend endpoints (`/dashboardapi/getLeaderswebsiteData`, `/d
 2. **Web Portal (`/hospitalregister`, `/hospitals`) & Mobile App (`HospitalRegisterPage`, `HospitalsPage`)**:
    - Implemented 12-field Christian Hospital Registration (Owner, Qualification, Doctor Reg No, Denomination + Other, Hospital Name, Hospital Reg No, multi-select Services, tag/custom Specializations, Total Beds, State covering AP/TG & all Indian States/UTs, dependent District, Address) and public Hospital Directory with State, dependent District, Services, and Search filters.
    - Added responsive navigation in Web `header.component.html`, `signup.component.html`, Mobile `MyApp` side drawer, `HomePage`, `FormsPage`, and `Forms2Page`; verified Angular prod build (`dac0260c0a402998`, CloudFront `I1JQ93ZMN6LIY4JD7G0IYYXLE9`), `sync-to-mobile.js`, Ionic 3 mobile build, and live E2E API registration & filtering.
+
+---
+
+### 72. Hospital Registration Yes/No, Expanded Specializations, Addinstitute-Style Address & Mobile v0.0.56 (December 1, 2026)
+1. **Registration & Directory Refinement (`hospitalregister`, `hospitals`, `alter_hospitals_v56.js`)**:
+   - Replaced mandatory Doctor/Hospital Registration Number text inputs with required **`Doctor Registered: YES / NO`** & **`Hospital Registered: YES / NO`** choices and altered `christian_hospitals` schema in RDS (`doctor_reg_number`/`hospital_reg_number` nullable + `doctor_registered`, `hospital_registered`, `constituency_*`, `mandal_*`, `village_id`, `panchayat_name`, `location`).
+   - Expanded `HOSPITAL_SPECIALIZATION_OPTIONS` to 40+ specialties and added a **`Specializations` dropdown filter** right beside `Services` in `/hospitals` and Mobile `HospitalsPage`.
+   - Replaced Address inputs on `/hospitalregister` & Mobile `HospitalRegisterPage` with the exact `addinstitute` cascading layout (`State -> Districts -> Constituency -> Google Location Link + 📍 ప్రస్తుత లొకేషన్ -> Mandal -> Panchayat -> Hospital Address`).
+2. **Deployment & Mobile v0.0.56 (`API Level 36`)**:
+   - Redeployed AWS Lambda `jbac-backend-api`, published Angular Web (`a0d2c24bbd0e7746`, CloudFront invalidation `I46LQUCK22DPBRW5AGC5MCQH6R`), verified live E2E registration & specialization filtering, and built/signed Mobile `v0.0.56` (`versionCode: 56`, `targetSdkVersion: 36`, `jbacApp-0.0.56.apk`: `130,705,361` bytes, `jbacApp-0.0.56.aab` / `appreleasesigned.aab`: `127,741,406` bytes).

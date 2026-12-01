@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ServiceService } from '../service.service';
 import {
   HOSPITAL_SERVICES_OPTIONS,
+  HOSPITAL_SPECIALIZATION_OPTIONS,
   INDIAN_STATES_AND_DISTRICTS,
   IndianStateOption
 } from '../hospital_master_data';
@@ -21,11 +22,13 @@ export class HospitalsComponent implements OnInit {
   selectedState: string = '';
   selectedDistrict: string = '';
   selectedService: string = '';
+  selectedSpecialization: string = '';
   searchTerm: string = '';
 
   indianStates: IndianStateOption[] = INDIAN_STATES_AND_DISTRICTS;
   availableDistricts: string[] = [];
   serviceOptions: string[] = [...HOSPITAL_SERVICES_OPTIONS];
+  specializationOptions: string[] = [...HOSPITAL_SPECIALIZATION_OPTIONS];
 
   constructor(private service: ServiceService) {}
 
@@ -45,6 +48,14 @@ export class HospitalsComponent implements OnInit {
           services_list: this.parseTags(h.services_list || h.services_offered),
           specializations_list: this.parseTags(h.specializations_list || h.specializations)
         }));
+        // Include any custom specializations saved in DB into dropdown options
+        const mergedSpecs = new Set<string>(HOSPITAL_SPECIALIZATION_OPTIONS);
+        for (const h of this.allHospitals) {
+          for (const sp of (h.specializations_list || [])) {
+            if (sp) mergedSpecs.add(sp);
+          }
+        }
+        this.specializationOptions = Array.from(mergedSpecs);
         this.applyFilters();
       },
       error: (err: any) => {
@@ -94,17 +105,17 @@ export class HospitalsComponent implements OnInit {
     if (!rec) return false;
     if (rec === sel || rec.includes(sel) || sel.includes(rec)) return true;
 
-    // Compare English suffix after '-' if bilingual 'తెలుగు-English' is used
-    const recParts = rec.split('-').map(p => p.trim()).filter(Boolean);
-    const selParts = sel.split('-').map(p => p.trim()).filter(Boolean);
-    const recEng = recParts[recParts.length - 1] || rec;
-    const selEng = selParts[selParts.length - 1] || sel;
-    return recEng.includes(selEng) || selEng.includes(recEng);
+    const cleanWords = (txt: string) =>
+      txt.replace(/[()]/g, ' ').split(/[-,\s]+/).map(w => w.trim()).filter(w => w.length >= 3);
+    const recWords = cleanWords(rec);
+    const selWords = cleanWords(sel);
+    return selWords.some(sw => recWords.some(rw => rw.includes(sw) || sw.includes(rw)));
   }
 
   applyFilters(): void {
     const q = (this.searchTerm || '').trim().toLowerCase();
     const srv = (this.selectedService || '').trim().toLowerCase();
+    const spec = (this.selectedSpecialization || '').trim().toLowerCase();
 
     this.filteredHospitals = this.allHospitals.filter((h: any) => {
       if (this.selectedState && !this.matchesLocationText(h.state_name || h.state, this.selectedState)) {
@@ -119,6 +130,12 @@ export class HospitalsComponent implements OnInit {
         const hasService = servicesText.includes(srv) || servicesArr.some(s => s.toLowerCase().includes(srv));
         if (!hasService) return false;
       }
+      if (spec) {
+        const specsText = (h.specializations || '').toLowerCase();
+        const specsArr: string[] = Array.isArray(h.specializations_list) ? h.specializations_list : [];
+        const hasSpec = specsText.includes(spec) || specsArr.some(s => s.toLowerCase().includes(spec));
+        if (!hasSpec) return false;
+      }
       if (q) {
         const haystack = [
           h.hospital_name,
@@ -127,6 +144,9 @@ export class HospitalsComponent implements OnInit {
           h.qualification,
           h.services_offered,
           h.denomination,
+          h.constituency_name,
+          h.mandal_name,
+          h.panchayat_name,
           h.district_name,
           h.state_name,
           h.address
@@ -141,8 +161,13 @@ export class HospitalsComponent implements OnInit {
     this.selectedState = '';
     this.selectedDistrict = '';
     this.selectedService = '';
+    this.selectedSpecialization = '';
     this.searchTerm = '';
     this.availableDistricts = [];
     this.applyFilters();
+  }
+
+  formatSubLocation(h: any): string {
+    return [h?.panchayat_name, h?.mandal_name, h?.constituency_name].filter((x: any) => !!x).join(', ');
   }
 }
